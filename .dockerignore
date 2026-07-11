@@ -1,0 +1,13 @@
+**/__pycache__
+**/*.pyc
+**/*.pyo
+**/.DS_Store
+**/.env
+**/node_modules
+**/logs/*.jsonl
+**/.venv
+**/.git
+**/test_*.py
+**/calibrate*.py
+**/ms-vscode*.vsix
+**/README.md

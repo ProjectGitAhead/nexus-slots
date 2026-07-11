@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NEXUS SLOTS</title>
+  <meta name="description" content="Premium slot machine frontend — NEXUS SLOTS" />
+  <meta name="theme-color" content="#0a0a1a" />
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;900&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js" defer></script>
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <!-- ░░ Starfield background ░░ -->
+  <canvas id="star-canvas" aria-hidden="true"></canvas>
+
+  <!-- ░░ App wrapper ░░ -->
+  <div id="app-wrapper">
+
+    <!-- ╔══ HEADER ══╗ -->
+    <header id="header" role="banner">
+      <h1 id="game-title">NEXUS SLOTS</h1>
+      <div id="header-right">
+        <div id="connection-status" aria-live="polite">
+          <div id="status-dot" role="status" aria-label="Connection status"></div>
+          <span id="status-label">OFFLINE</span>
+        </div>
+        <button id="dev-toggle-btn" aria-expanded="false" aria-controls="dev-dashboard">⚙ DEV</button>
+      </div>
+    </header>
+
+    <!-- ╔══ SESSION STATS BAR ══╗ -->
+    <section id="stats-bar" aria-label="Session statistics">
+      <div class="stat-item">
+        <span class="stat-label">Spins</span>
+        <span class="stat-value" id="stat-spins">0</span>
+      </div>
+      <div class="stat-divider" aria-hidden="true"></div>
+      <div class="stat-item">
+        <span class="stat-label">Wagered</span>
+        <span class="stat-value" id="stat-wagered">0.00</span>
+      </div>
+      <div class="stat-divider" aria-hidden="true"></div>
+      <div class="stat-item">
+        <span class="stat-label">Won</span>
+        <span class="stat-value" id="stat-won">0.00</span>
+      </div>
+      <div class="stat-divider" aria-hidden="true"></div>
+      <div class="stat-item">
+        <span class="stat-label">Session RTP</span>
+        <span class="stat-value" id="stat-rtp">—</span>
+      </div>
+    </section>
+
+    <!-- ╔══ GAME AREA ══╗ -->
+    <main id="game-area" role="main">
+
+      <!-- Machine Frame -->
+      <div id="machine-frame" role="img" aria-label="Slot machine reels">
+        <div id="machine-corner-tr" aria-hidden="true"></div>
+        <div id="machine-corner-bl" aria-hidden="true"></div>
+
+        <!-- Canvas -->
+        <div id="canvas-container">
+          <canvas id="reel-canvas" role="img" aria-label="Slot machine grid">
+            Your browser does not support HTML5 Canvas.
+          </canvas>
+        </div>
+      </div>
+
+      <!-- Win Display -->
+      <div id="win-display" aria-live="polite" aria-atomic="true">
+        <span id="win-label">TOTAL WIN</span>
+        <div id="win-amount">0.00</div>
+        <div id="win-lines-summary"></div>
+      </div>
+
+      <!-- Win Lines Panel -->
+      <div id="win-lines-panel" aria-label="Winning lines" aria-live="polite">
+        <div id="win-lines-title">WIN LINES</div>
+        <div id="win-lines-list"></div>
+      </div>
+
+      <!-- Controls -->
+      <div id="controls">
+
+        <!-- Bet Row -->
+        <div id="bet-row" role="group" aria-label="Bet controls">
+          <span class="bet-label">BET</span>
+
+          <button id="bet-minus" class="btn-icon" aria-label="Decrease bet">−</button>
+          <div id="bet-display" aria-live="polite">1.00</div>
+          <button id="bet-plus"  class="btn-icon" aria-label="Increase bet">+</button>
+
+          <div class="bet-presets" role="group" aria-label="Preset bet amounts">
+            <button class="bet-preset-btn" data-amount="0.5"  aria-label="Bet 0.50">0.5</button>
+            <button class="bet-preset-btn active" data-amount="1"   aria-label="Bet 1.00">1</button>
+            <button class="bet-preset-btn" data-amount="2"   aria-label="Bet 2.00">2</button>
+            <button class="bet-preset-btn" data-amount="5"   aria-label="Bet 5.00">5</button>
+            <button class="bet-preset-btn" data-amount="10"  aria-label="Bet 10.00">10</button>
+          </div>
+
+          <button id="reset-locks-btn" aria-label="Reset reel locks">🔒 RESET LOCKS</button>
+        </div>
+
+        <!-- Spin Row -->
+        <div id="spin-row">
+          <div id="autospin-controls" role="group" aria-label="Auto spin controls">
+            <button id="autospin-toggle" role="switch" aria-checked="false" aria-label="Auto spin">
+              <div class="toggle-dot"></div>
+              AUTO
+            </button>
+            <select id="autospin-count-select" aria-label="Auto spin count">
+              <option value="10">10</option>
+              <option value="25">25</option>
+              <option value="50">50</option>
+              <option value="100">100</option>
+            </select>
+            <span id="autospin-remaining" aria-live="polite" aria-label="Auto spins remaining"></span>
+          </div>
+
+          <button id="spin-btn" aria-label="Spin the reels (Space)">▶ SPIN</button>
+        </div>
+
+      </div><!-- /#controls -->
+
+    </main><!-- /#game-area -->
+
+  </div><!-- /#app-wrapper -->
+
+  <!-- ╔══ BONUS MODAL ══╗ -->
+  <div id="bonus-overlay" role="dialog" aria-modal="true" aria-labelledby="bonus-title" aria-hidden="true">
+    <div id="bonus-modal">
+      <div id="bonus-tier-badge" class="tier-common">COMMON</div>
+      <div id="bonus-title">🎰 BONUS!</div>
+      <div id="bonus-win-amount">+0.00</div>
+      <div id="bonus-description">You triggered a bonus round!</div>
+      <button id="bonus-close-btn">COLLECT</button>
+    </div>
+  </div>
+
+  <!-- ╔══ DEVELOPER DASHBOARD ══╗ -->
+  <aside id="dev-dashboard" role="complementary" aria-label="Developer dashboard" aria-hidden="true">
+    <div id="dev-dashboard-header">
+      <span id="dev-dashboard-title">⚙ Dev Dashboard</span>
+      <button id="dev-close-btn" aria-label="Close developer dashboard">✕</button>
+    </div>
+
+    <div id="dev-dashboard-body">
+
+      <!-- Optimizer Status -->
+      <div class="dev-section">
+        <div class="dev-section-title">Optimizer Status</div>
+        <div id="optimizer-status-row">
+          <div id="optimizer-phase-badge">IDLE</div>
+          <div class="dev-stat">
+            <span class="dev-stat-label">Iteration</span>
+            <span class="dev-stat-value" id="dev-iter-counter">0</span>
+          </div>
+          <div class="dev-stat">
+            <span class="dev-stat-label">Variance</span>
+            <span class="dev-stat-value" id="dev-variance-val">—</span>
+          </div>
+          <span id="dev-converged-badge" style="
+            display:none;
+            padding:3px 10px;
+            border-radius:100px;
+            font-size:0.65rem;
+            font-weight:700;
+            letter-spacing:0.1em;
+            background:rgba(255,215,0,0.15);
+            border:1px solid #FFD700;
+            color:#FFD700;
+          ">✓ CONVERGED</span>
+        </div>
+
+        <!-- RTP Gauge -->
+        <div style="margin-top:12px;">
+          <div style="font-size:0.6rem;font-weight:600;letter-spacing:0.1em;color:var(--text-secondary);text-transform:uppercase;margin-bottom:6px;">
+            RTP &nbsp;<span style="color:rgba(255,255,255,0.3);font-weight:400;">target: 96%</span>
+          </div>
+          <div id="rtp-gauge-container">
+            <div id="rtp-gauge-bar">
+              <div id="rtp-gauge-fill"></div>
+            </div>
+            <span id="rtp-gauge-label">—</span>
+          </div>
+        </div>
+
+        <!-- RTP Error Meter -->
+        <div style="margin-top:12px;">
+          <div style="font-size:0.6rem;font-weight:600;letter-spacing:0.1em;color:var(--text-secondary);text-transform:uppercase;margin-bottom:6px;">
+            RTP Error
+          </div>
+          <div id="rtp-error-meter">
+            <div id="rtp-error-track">
+              <div id="rtp-error-fill"></div>
+            </div>
+            <span id="rtp-error-value" style="font-family:'Outfit',sans-serif;font-weight:700;font-size:0.85rem;min-width:60px;text-align:right;color:var(--neon-cyan);">—</span>
+          </div>
+        </div>
+
+        <!-- Win Rate -->
+        <div style="margin-top:10px;display:flex;align-items:center;gap:8px;">
+          <span style="font-size:0.6rem;font-weight:600;letter-spacing:0.1em;color:var(--text-secondary);text-transform:uppercase;">Win Rate</span>
+          <span class="dev-stat-value" id="dev-win-rate-val" style="font-size:0.85rem;">—</span>
+        </div>
+      </div>
+
+      <!-- Optimizer Buttons -->
+      <div id="optimizer-btn-row">
+        <button id="opt-start-btn" class="opt-btn">▶ Start Optimizer</button>
+        <button id="opt-stop-btn"  class="opt-btn">■ Stop</button>
+      </div>
+
+      <!-- Stable Streak -->
+      <div class="dev-section">
+        <div class="dev-section-title">Stable Streak</div>
+        <div id="stable-streak-bar">
+          <div id="stable-streak-fill"></div>
+        </div>
+        <div id="stable-streak-label" style="font-size:0.75rem;color:var(--text-secondary);margin-top:6px;font-weight:500;">
+          0 / 5 stable iterations
+        </div>
+      </div>
+
+      <!-- RTP Chart -->
+      <div class="dev-section">
+        <div class="dev-section-title">RTP History <span style="color:rgba(255,215,0,0.5);font-weight:400;">(last 100 iters · target 96%)</span></div>
+        <div class="chart-container">
+          <canvas id="rtp-chart"></canvas>
+        </div>
+      </div>
+
+      <!-- Variance Chart -->
+      <div class="dev-section">
+        <div class="dev-section-title">Variance History <span style="color:rgba(255,215,0,0.5);font-weight:400;">(band 50–130)</span></div>
+        <div class="chart-container">
+          <canvas id="variance-chart"></canvas>
+        </div>
+      </div>
+
+      <!-- Payout Distribution -->
+      <div class="dev-section">
+        <div class="dev-section-title">Payout Distribution</div>
+        <div id="payout-bars" style="display:flex;align-items:flex-end;gap:3px;height:80px;margin-top:8px;">
+          <div style="color:var(--text-secondary);font-size:0.75rem;align-self:center;">
+            No data yet — start optimizer
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /#dev-dashboard-body -->
+  </aside><!-- /#dev-dashboard -->
+
+  <!-- ░░ Toast container ░░ -->
+  <div id="toast-container" aria-live="assertive" aria-atomic="true"></div>
+
+  <!-- ░░ Scripts ░░ -->
+  <script src="js/ws_client.js"></script>
+  <script src="js/canvas_renderer.js"></script>
+  <script src="js/dev_dashboard.js"></script>
+  <script src="js/app.js"></script>
+
+</body>
+</html>

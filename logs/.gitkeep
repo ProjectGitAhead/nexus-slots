@@ -1,0 +1,9 @@
+# This directory contains optimizer convergence logs in JSONL format.
+# Each line is one iteration of the background RTP optimizer, including:
+# - iteration, rtp, variance, rtp_error, var_error, stable_streak
+# - converged (bool), elapsed_s
+# - weights: per-reel symbol weights
+# - bonus_probs: current common/rare/ultra_rare trigger probabilities
+# - payout_curve: tail ratio analysis (p90, p99)
+#
+# Mounted as a Docker volume: ./logs:/app/logs

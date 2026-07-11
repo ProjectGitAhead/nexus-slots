@@ -1,0 +1,45 @@
+version: "3.9"
+
+services:
+  # ── Python FastAPI backend ─────────────────────────────────────────────────
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: backend        # Use only the backend stage
+    container_name: nexus-slots-backend
+    restart: unless-stopped
+    volumes:
+      - ./logs:/app/logs     # Persist optimizer convergence logs
+    environment:
+      - PYTHONUNBUFFERED=1
+      - LOG_LEVEL=info
+    networks:
+      - slot_net
+    healthcheck:
+      test: ["CMD", "python", "-c",
+             "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 20s
+
+  # ── Nginx frontend + reverse proxy ────────────────────────────────────────
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: frontend       # Use only the frontend stage
+    container_name: nexus-slots-frontend
+    restart: unless-stopped
+    ports:
+      - "80:80"              # Single public entry point
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks:
+      - slot_net
+
+networks:
+  slot_net:
+    driver: bridge
